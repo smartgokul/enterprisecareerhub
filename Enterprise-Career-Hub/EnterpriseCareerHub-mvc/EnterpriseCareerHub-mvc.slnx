@@ -1,5 +1,0 @@
-<Solution>
-  <Project Path="../Enterprise.Services/Enterprise.Services.csproj" />
-  <Project Path="Enterprise.DataAccess/Enterprise.DataAccess.csproj" />
-  <Project Path="EnterpriseCareerHub.csproj" />
-</Solution>

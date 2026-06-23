@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Enterprise.DataAccess\Enterprise.DataAccess.csproj" />
+  </ItemGroup>
+
 </Project>

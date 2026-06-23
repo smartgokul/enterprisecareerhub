@@ -11,4 +11,9 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.9" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Enterprise.DataAccess\Enterprise.DataAccess.csproj" />
+    <ProjectReference Include="..\Enterprise.Services\Enterprise.Services.csproj" />
+  </ItemGroup>
+
 </Project>
