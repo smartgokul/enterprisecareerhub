@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Career Hub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+</head>
+<body class="bg-light">
+    <div class="container-fluid px-5 my-5">
+        <h2 class="mb-4 text-center text-dark font-monospace">📈 Pipeline Metrics & Job Application Cluster</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+                <i class="bi bi-info-circle-fill me-2"></i> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <div class="row g-4 mb-5">
+            <div class="col-xl-8">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-dark text-white fw-bold"><i class="bi bi-plus-circle me-2"></i> Register New Job Matrix Node</div>
+                    <div class="card-body">
+                        <form action="/add" method="POST" class="row g-3">
+                            <div class="col-md-3">
+                                <label class="form-label font-monospace small">Company</label>
+                                <input type="text" name="company" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label font-monospace small">Target Role Profile</label>
+                                <input type="text" name="role" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label font-monospace small">Deployment Location</label>
+                                <input type="text" name="location" class="form-control form-control-sm" value="Bangalore">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label font-monospace small">Applied Date</label>
+                                <input type="date" name="applied_date" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label font-monospace small">Workflow Lifecycle State</label>
+                                <select name="status" class="form-select form-select-sm">
+                                    <option value="Applied">Applied</option>
+                                    <option value="Screening">Screening</option>
+                                    <option value="Interview Scheduled">Interview Scheduled</option>
+                                    <option value="Rejected">Rejected</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label font-monospace small">Dashboard Identity User</label>
+                                <input type="text" name="portal_username" class="form-control form-control-sm">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label font-monospace small">Account Keyphrase/PW</label>
+                                <input type="text" name="portal_password" class="form-control form-control-sm">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label font-monospace small">Application Remote Route Link</label>
+                                <input type="url" name="link" class="form-control form-control-sm" placeholder="https://...">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label font-monospace small">Context Notes & Event Codes</label>
+                                <textarea name="notes" class="form-control form-control-sm" rows="2"></textarea>
+                            </div>
+                            <div class="col-12 d-flex justify-content-between align-items-center">
+                                <button type="submit" class="btn btn-dark btn-sm px-4 fw-bold">Commit Data Block</button>
+                                <div>
+                                    <a href="/export" class="btn btn-success btn-sm font-monospace fw-bold me-2"><i class="bi bi-file-earmark-excel"></i> Bulk Extract XLSX</a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-secondary text-white fw-bold"><i class="bi bi-bar-chart-fill me-2"></i> Monthly Yield Summaries</div>
+                    <div class="card-body p-0">
+                        <ul class="list-group list-group-flush">
+                            {% if monthly_stats %}
+                                {% for stat in monthly_stats %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center font-monospace">
+                                    <span class="fw-bold text-dark"><i class="bi bi-calendar3 me-2 text-primary"></i>{{ stat.month }}</span>
+                                    <span class="badge bg-primary rounded-pill px-3 py-2">{{ stat.count }} Applications</span>
+                                </li>
+                                {% endfor %}
+                            {% else %}
+                                <li class="list-group-item text-muted font-monospace text-center py-4">No statistical metrics loaded into cluster yet.</li>
+                            {% endif %}
+                        </ul>
+                        <div class="p-3 bg-light border-top">
+                            <form action="/import" method="POST" enctype="multipart/form-data" class="d-flex align-items-center">
+                                <input type="file" name="file" accept=".xlsx, .xls" class="form-control form-control-sm me-2" required>
+                                <button type="submit" class="btn btn-outline-dark btn-sm text-nowrap font-monospace fw-bold">Import Data</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body bg-white py-3">
+                <div class="row align-items-center g-3 mb-3">
+                    <div class="col-md-8">
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark text-white border-dark"><i class="bi bi-search"></i></span>
+                            <input type="text" id="tableSearch" class="form-control font-monospace" placeholder="Filter pipeline by keywords, company name, notes...">
+                        </div>
+                    </div>
+                    <div class="col-md-4 d-flex align-items-center justify-content-md-end gap-2">
+                        <label class="font-monospace small text-muted text-nowrap mb-0">Page Density:</label>
+                        <select id="pageSizeSelect" class="form-select form-select-sm font-monospace w-auto">
+                            <option value="5">5 Blocks</option>
+                            <option value="10" selected>10 Blocks</option>
+                            <option value="25">25 Blocks</option>
+                            <option value="50">50 Blocks</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="row g-2 pt-2 border-top border-light">
+                    <div class="col-md-4">
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-light text-secondary font-monospace small fw-semibold">Lifecycle State</span>
+                            <select id="filterStatus" class="form-select font-monospace">
+                                <option value="">-- All Status Nodes --</option>
+                                <option value="Applied">Applied</option>
+                                <option value="Interview Scheduled">Interview Scheduled</option>
+                                <option value="Rejected">Rejected</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-light text-secondary font-monospace small fw-semibold">Location Parameter</span>
+                            <select id="filterLocation" class="form-select font-monospace">
+                                <option value="">-- All Geographic Locations --</option>
+                                </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4 d-flex justify-content-md-end">
+                        <button id="resetFiltersBtn" class="btn btn-sm btn-outline-secondary font-monospace fw-semibold"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset Core Filters</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive bg-white rounded shadow-sm p-4 border">
+            <h5 class="mb-3 font-monospace text-secondary fw-bold"><i class="bi bi-hdd-network-fill me-2"></i> Master Application Database Table</h5>
+            <table class="table table-hover align-middle border-top" id="pipelineTable">
+                <thead class="table-dark">
+                    <tr class="font-monospace small">
+                        <th>Applied Date</th>
+                        <th>Company Scope</th>
+                        <th>Profile Parameter Details</th>
+                        <th>System Execution Lifecycle</th>
+                        <th>Secured Profile Node Account</th>
+                        <th>Action Configurations</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    {% for app in applications %}
+                    <tr class="app-row" data-status="{{ app.status }}" data-location="{{ app.location }}">
+                        <td class="font-monospace text-secondary">
+                            <strong>{{ app.applied_date.strftime('%Y-%m-%d') if app.applied_date else '—' }}</strong>
+                        </td>
+                        <td>
+                            <span class="fs-6 fw-bold text-dark data-company">{{ app.company }}</span>
+                            {% if app.link %}
+                            <br><a href="{{ app.link }}" target="_blank" class="btn btn-sm btn-link p-0 font-monospace text-decoration-none small"><i class="bi bi-box-arrow-up-right"></i> External Pipeline Link</a>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="fw-semibold text-secondary data-role">{{ app.role }}</div>
+                            <span class="badge bg-light text-dark border small"><i class="bi bi-geo-alt-fill me-1 text-danger"></i><span class="location-text">{{ app.location }}</span></span>
+                            {% if app.notes %}
+                            <div class="bg-light p-2 rounded mt-1 border-start border-3 border-dark small text-muted font-monospace">{{ app.notes }}</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if app.status == 'Applied' %}
+                                <span class="badge bg-info text-dark font-monospace py-2 px-3 shadow-sm w-100"><i class="bi bi-envelope-fill me-1"></i>{{ app.status }}</span>
+                            {% elif app.status == 'Interview Scheduled' %}
+                                <span class="badge bg-success font-monospace py-2 px-3 shadow-sm w-100"><i class="bi bi-telephone-inbound-fill me-1"></i>{{ app.status }}</span>
+                            {% elif app.status == 'Screening' %}
+                                <span class="badge bg-dark   font-monospace py-2 px-3 shadow-sm w-100"><i class="bi bi-telephone-inbound-fill me-1"></i>{{ app.status }} </span>
+                            {% else %}
+                                <span class="badge bg-danger font-monospace py-2 px-3 shadow-sm w-100"><i class="bi bi-x-octagon-fill me-1"></i>{{ app.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="font-monospace small text-dark bg-light p-2 rounded border">
+                                <div><i class="bi bi-person-fill text-secondary"></i> ID: <code>{{ app.portal_username or '—' }}</code></div>
+                                <div><i class="bi bi-key-fill text-warning"></i> PW: <code>{{ app.portal_password or '—' }}</code></div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-sm btn-outline-dark px-2" data-bs-toggle="modal" data-bs-target="#editModal{{ app.id }}"><i class="bi bi-pencil-square"></i></button>
+                                <a href="/delete/{{ app.id }}" class="btn btn-sm btn-outline-danger px-2" onclick="return confirm('Confirm complete destruction of this application sequence matrix line?');"><i class="bi bi-trash3-fill"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <div class="modal fade" id="editModal{{ app.id }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-lg modal-dialog-centered">
+                            <div class="modal-content shadow-lg">
+                                <div class="modal-header bg-dark text-white">
+                                    <h5 class="modal-title font-monospace"><i class="bi bi-pencil-square me-2"></i> Modify Application Vector Block #{{ app.id }}</h5>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                </div>
+                                <form action="/edit/{{ app.id }}" method="POST">
+                                    <div class="modal-body row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-bold">Company</label>
+                                            <input type="text" name="company" class="form-control" value="{{ app.company }}" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-bold">Role Title</label>
+                                            <input type="text" name="role" class="form-control" value="{{ app.role }}" required>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label small fw-bold">Geographic Node Location</label>
+                                            <input type="text" name="location" class="form-control" value="{{ app.location }}">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label small fw-bold">Execution Date Matrix</label>
+                                            <input type="date" name="applied_date" class="form-control" value="{{ app.applied_date.strftime('%Y-%m-%d') if app.applied_date else '' }}">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label small fw-bold">Lifecycle State</label>
+                                            <select name="status" class="form-select">
+                                                <option value="Applied" {% if app.status == 'Applied' %}selected{% endif %}>Applied</option>
+                                                <option value="Interview Scheduled" {% if app.status == 'Interview Scheduled' %}selected{% endif %}>Interview Scheduled</option>
+                                                <option value="Screening" {% if app.status == 'Screening' %}selected{% endif %}>Screening</option>
+                                                <option value="Rejected" {% if app.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-bold">Account Identity String</label>
+                                            <input type="text" name="portal_username" class="form-control" value="{{ app.portal_username }}">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-bold">Access Code / Token</label>
+                                            <input type="text" name="portal_password" class="form-control" value="{{ app.portal_password }}">
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label small fw-bold">Portal URL Interface Route Address</label>
+                                            <input type="url" name="link" class="form-control" value="{{ app.link }}">
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label small fw-bold">Context Log</label>
+                                            <textarea name="notes" class="form-control" rows="3">{{ app.notes }}</textarea>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer bg-light border-top">
+                                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Abort Changes</button>
+                                        <button type="submit" class="btn btn-dark btn-sm fw-bold">Commit Pipeline State Modification</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap mt-3 pt-3 border-top">
+                <div class="font-monospace small text-muted" id="tableMetricsInfo">
+                    Showing nodes 0 to 0 of 0 metrics blocks
+                </div>
+                <nav aria-label="Table navigation processing pipeline">
+                    <ul class="pagination pagination-sm font-monospace mb-0" id="paginationControls">
+                        </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('tableSearch');
+            const pageSizeSelect = document.getElementById('pageSizeSelect');
+            const filterStatus = document.getElementById('filterStatus');
+            const filterLocation = document.getElementById('filterLocation');
+            const resetBtn = document.getElementById('resetFiltersBtn');
+            
+            const tableBody = document.getElementById('tableBody');
+            const paginationControls = document.getElementById('paginationControls');
+            const metricsInfo = document.getElementById('tableMetricsInfo');
+            
+            const originalRows = Array.from(tableBody.querySelectorAll('.app-row'));
+            let activeRows = [...originalRows];
+            
+            let currentPage = 1;
+            let pageSize = parseInt(pageSizeSelect.value);
+
+            // Dynamically scan the dataset to configure the Location Filter select box options
+            function generateDynamicLocationFilter() {
+                const locations = new Set();
+                originalRows.forEach(row => {
+                    const loc = row.getAttribute('data-location')?.trim();
+                    if (loc) locations.add(loc);
+                });
+                
+                // Sort cities alphabetically
+                Array.from(locations).sort().forEach(loc => {
+                    const option = document.createElement('option');
+                    option.value = loc;
+                    option.textContent = loc;
+                    filterLocation.appendChild(option);
+                });
+            }
+
+            // Centralized Filter Orchestrator Engine
+            function executeDataFilterPipeline() {
+                const searchToken = searchInput.value.toLowerCase().trim();
+                const targetStatus = filterStatus.value;
+                const targetLocation = filterLocation.value;
+
+                // Make sure row references exist inside document target body DOM before filtering execution
+                if (originalRows.length > 0 && !tableBody.querySelector('.app-row')) {
+                    tableBody.innerHTML = '';
+                    originalRows.forEach(row => tableBody.appendChild(row));
+                }
+
+                activeRows = originalRows.filter(row => {
+                    // 1. Dropdown matching parameters
+                    const matchesStatus = !targetStatus || row.getAttribute('data-status') === targetStatus;
+                    const matchesLocation = !targetLocation || row.getAttribute('data-location') === targetLocation;
+
+                    // 2. Global live search bar keywords trace matches
+                    const company = row.querySelector('.data-company')?.textContent.toLowerCase() || '';
+                    const role = row.querySelector('.data-role')?.textContent.toLowerCase() || '';
+                    const fullTextMatch = row.innerText.toLowerCase().includes(searchToken);
+                    
+                    const matchesSearch = !searchToken || fullTextMatch;
+
+                    return matchesStatus && matchesLocation && matchesSearch;
+                });
+
+                currentPage = 1;
+                renderPipelineTableUI();
+            }
+
+            // Table UI Viewport Update Engine
+            function renderPipelineTableUI() {
+                const totalItems = activeRows.length;
+                
+                if (totalItems === 0) {
+                    tableBody.innerHTML = `<tr><td colspan="6" class="text-center text-muted font-monospace py-4"><i class="bi bi-exclamation-triangle me-2"></i>No data nodes match your combined criteria.</td></tr>`;
+                    metricsInfo.textContent = "Showing 0 nodes of 0 matching system blocks";
+                    paginationControls.innerHTML = '';
+                    return;
+                }
+
+                if (!tableBody.querySelector('.app-row') && originalRows.length > 0) {
+                    tableBody.innerHTML = '';
+                    activeRows.forEach(row => tableBody.appendChild(row));
+                }
+
+                const totalPages = Math.ceil(totalItems / pageSize);
+                if (currentPage > totalPages) currentPage = totalPages || 1;
+
+                const indexStart = (currentPage - 1) * pageSize;
+                const indexEnd = Math.min(indexStart + pageSize, totalItems);
+
+                // Run row state hide/show logic loop
+                originalRows.forEach(row => row.style.display = 'none');
+                activeRows.slice(indexStart, indexEnd).forEach(row => row.style.display = '');
+
+                metricsInfo.textContent = `Showing metric nodes ${indexStart + 1} to ${indexEnd} of ${totalItems} cluster sequence data blocks`;
+
+                // Re-calculate operational pagination links layout configuration
+                let paginationHTML = `
+                    <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                        <button class="page-link border-secondary text-dark" data-page="${currentPage - 1}"><i class="bi bi-chevron-left"></i></button>
+                    </li>
+                `;
+
+                for (let i = 1; i <= totalPages; i++) {
+                    if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+                        paginationHTML += `
+                            <li class="page-item ${currentPage === i ? 'active' : ''}">
+                                <button class="page-link ${currentPage === i ? 'bg-dark border-dark text-white' : 'border-secondary text-dark'}" data-page="${i}">${i}</button>
+                            </li>
+                        `;
+                    } else if (i === currentPage - 2 || i === currentPage + 2) {
+                        paginationHTML += `<li class="page-item disabled"><span class="page-link border-secondary text-muted">...</span></li>`;
+                    }
+                }
+
+                paginationHTML += `
+                    <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                        <button class="page-link border-secondary text-dark" data-page="${currentPage + 1}"><i class="bi bi-chevron-right"></i></button>
+                    </li>
+                `;
+
+                paginationControls.innerHTML = paginationHTML;
+            }
+
+            // Listeners for Data Controls Matrix
+            searchInput.addEventListener('input', executeDataFilterPipeline);
+            filterStatus.addEventListener('change', executeDataFilterPipeline);
+            filterLocation.addEventListener('change', executeDataFilterPipeline);
+            
+            pageSizeSelect.addEventListener('change', function(e) {
+                pageSize = parseInt(e.target.value);
+                currentPage = 1;
+                renderPipelineTableUI();
+            });
+
+            // Pagination Button Click Interceptor Route Event
+            paginationControls.addEventListener('click', function(e) {
+                const clickTarget = e.target.closest('button');
+                if (!clickTarget) return;
+                
+                const targetPage = parseInt(clickTarget.getAttribute('data-page'));
+                if (targetPage && targetPage !== currentPage) {
+                    currentPage = targetPage;
+                    renderPipelineTableUI();
+                    searchInput.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            });
+
+            // Master Reset Action Config Node
+            resetBtn.addEventListener('click', function() {
+                searchInput.value = '';
+                filterStatus.value = '';
+                filterLocation.value = '';
+                executeDataFilterPipeline();
+            });
+
+            // Boot and initialization execution block
+            generateDynamicLocationFilter();
+            renderPipelineTableUI();
+        });
+    </script>
+</body>
+</html>
