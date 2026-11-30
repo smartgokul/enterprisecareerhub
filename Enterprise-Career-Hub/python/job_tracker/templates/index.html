@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Enterprise Career Hub</title>
+    <title>CareerHub Job Tracker</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
 </head>
 <body class="bg-light">
     <div class="container-fluid px-5 my-5">
-        <h2 class="mb-4 text-center text-dark font-monospace">📈 Pipeline Metrics & Job Application Cluster</h2>
+        <h2 class="mb-4 text-center text-dark font-monospace">CareerHub Job Tracker · Pipeline Metrics</h2>
 
         {% with messages = get_flashed_messages(with_categories=true) %}
           {% if messages %}
@@ -53,13 +53,9 @@
                                     <option value="Rejected">Rejected</option>
                                 </select>
                             </div>
-                            <div class="col-md-3">
-                                <label class="form-label font-monospace small">Dashboard Identity User</label>
-                                <input type="text" name="portal_username" class="form-control form-control-sm">
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label font-monospace small">Account Keyphrase/PW</label>
-                                <input type="text" name="portal_password" class="form-control form-control-sm">
+                            <div class="col-md-6">
+                                <label class="form-label font-monospace small">Password manager item name (no password)</label>
+                                <input type="text" name="account_reference" class="form-control form-control-sm" placeholder="e.g. Acme careers login">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label font-monospace small">Application Remote Route Link</label>
@@ -163,7 +159,7 @@
                         <th>Company Scope</th>
                         <th>Profile Parameter Details</th>
                         <th>System Execution Lifecycle</th>
-                        <th>Secured Profile Node Account</th>
+                        <th>Password manager reference</th>
                         <th>Action Configurations</th>
                     </tr>
                 </thead>
@@ -199,8 +195,7 @@
                         </td>
                         <td>
                             <div class="font-monospace small text-dark bg-light p-2 rounded border">
-                                <div><i class="bi bi-person-fill text-secondary"></i> ID: <code>{{ app.portal_username or '—' }}</code></div>
-                                <div><i class="bi bi-key-fill text-warning"></i> PW: <code>{{ app.portal_password or '—' }}</code></div>
+                                <div><i class="bi bi-key-fill text-warning"></i> <code>{{ app.account_reference or '—' }}</code></div>
                             </div>
                         </td>
                         <td>
@@ -245,13 +240,9 @@
                                                 <option value="Rejected" {% if app.status == 'Rejected' %}selected{% endif %}>Rejected</option>
                                             </select>
                                         </div>
-                                        <div class="col-md-6">
-                                            <label class="form-label small fw-bold">Account Identity String</label>
-                                            <input type="text" name="portal_username" class="form-control" value="{{ app.portal_username }}">
-                                        </div>
-                                        <div class="col-md-6">
-                                            <label class="form-label small fw-bold">Access Code / Token</label>
-                                            <input type="text" name="portal_password" class="form-control" value="{{ app.portal_password }}">
+                                        <div class="col-12">
+                                            <label class="form-label small fw-bold">Password manager item name (no password)</label>
+                                            <input type="text" name="account_reference" class="form-control" value="{{ app.account_reference or '' }}" placeholder="e.g. Acme careers login">
                                         </div>
                                         <div class="col-12">
                                             <label class="form-label small fw-bold">Portal URL Interface Route Address</label>

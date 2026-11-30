@@ -2,6 +2,16 @@
 __pycache__/
 *.py[codz]
 *$py.class
+job_tracker/database.db
+job_tracker/database.db-journal
+job_tracker/database.db-shm
+job_tracker/database.db-wal
+job_tracker/exported_applications.xlsx
+career_matcher/career_matcher.db
+career_matcher/career_matcher.db-journal
+career_matcher/career_matcher.db-shm
+career_matcher/career_matcher.db-wal
+career_matcher/exported_applications.xlsx
 
 # C extensions
 *.so

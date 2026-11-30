@@ -1,14 +1,19 @@
 import os
 from datetime import datetime
+from io import BytesIO
 import pandas as pd
 from flask import Flask, render_template, request, redirect, url_for, flash, send_file
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import inspect, text
 
 app = Flask(__name__)
-app.secret_key = "secure_production_encryption_key"
+app.secret_key = os.environ.get("FLASK_SECRET_KEY", "development-only-change-me")
 
 # Configuration setup
-db_path = os.path.join(os.path.dirname(__file__), 'database.db')
+db_path = os.environ.get(
+    "JOB_TRACKER_DATABASE_PATH",
+    os.path.join(os.path.dirname(__file__), 'database.db'),
+)
 app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{db_path}'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
@@ -21,13 +26,27 @@ class Application(db.Model):
     location = db.Column(db.String(100), default="Bangalore")
     status = db.Column(db.String(50), default="Applied")
     applied_date = db.Column(db.Date, default=db.func.current_date()) # New Date Field Mapping
-    portal_username = db.Column(db.String(100))
-    portal_password = db.Column(db.String(100))
+    account_reference = db.Column(db.String(150))
     link = db.Column(db.String(255))
     notes = db.Column(db.Text)
 
+
+def migrate_application_table():
+    columns = {column["name"] for column in inspect(db.engine).get_columns("application")}
+    with db.engine.begin() as connection:
+        if "account_reference" not in columns:
+            connection.execute(text("ALTER TABLE application ADD COLUMN account_reference VARCHAR(150)"))
+        credential_columns = [
+            name for name in ("portal_username", "portal_password") if name in columns
+        ]
+        if credential_columns:
+            assignments = ", ".join(f"{name} = NULL" for name in credential_columns)
+            connection.execute(text(f"UPDATE application SET {assignments}"))
+
+
 with app.app_context():
     db.create_all()
+    migrate_application_table()
 
 # Helper utilities to safely format string values to datetime object signatures
 def parse_date(date_str):
@@ -60,8 +79,7 @@ def add_application():
             location=request.form.get('location', 'Bangalore'),
             status=request.form.get('status', 'Applied'),
             applied_date=parse_date(request.form.get('applied_date')),
-            portal_username=request.form.get('portal_username'),
-            portal_password=request.form.get('portal_password'),
+            account_reference=request.form.get('account_reference'),
             link=request.form.get('link'),
             notes=request.form.get('notes')
         )
@@ -82,8 +100,7 @@ def edit_application(id):
         app_record.location = request.form.get('location')
         app_record.status = request.form.get('status')
         app_record.applied_date = parse_date(request.form.get('applied_date'))
-        app_record.portal_username = request.form.get('portal_username')
-        app_record.portal_password = request.form.get('portal_password')
+        app_record.account_reference = request.form.get('account_reference')
         app_record.link = request.form.get('link')
         app_record.notes = request.form.get('notes')
         
@@ -109,16 +126,24 @@ def delete_application(id):
 @app.route('/export')
 def export_data():
     apps = Application.query.all()
+    columns = [
+        'ID', 'Company', 'Role', 'Location', 'Status', 'Applied Date',
+        'Account Reference', 'URL', 'Notes',
+    ]
     data_list = [{
         'ID': a.id, 'Company': a.company, 'Role': a.role, 'Location': a.location,
         'Status': a.status, 'Applied Date': a.applied_date.strftime('%Y-%m-%d') if a.applied_date else '',
-        'Username': a.portal_username, 'Password': a.portal_password, 'URL': a.link, 'Notes': a.notes
+        'Account Reference': a.account_reference, 'URL': a.link, 'Notes': a.notes
     } for a in apps]
-    
-    df = pd.DataFrame(data_list)
-    output_path = os.path.join(os.path.dirname(__file__), 'exported_applications.xlsx')
-    df.to_excel(output_path, index=False)
-    return send_file(output_path, as_attachment=True, download_name="Job_Applications_Master.xlsx")
+    output = BytesIO()
+    pd.DataFrame(data_list, columns=columns).to_excel(output, index=False)
+    output.seek(0)
+    return send_file(
+        output,
+        as_attachment=True,
+        download_name="Job_Applications_Master.xlsx",
+        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
 
 @app.route('/import', methods=['POST'])
 def import_data():
@@ -141,8 +166,7 @@ def import_data():
                 location=str(row.get('Location', 'Bangalore')),
                 status=str(row.get('Status', 'Applied')),
                 applied_date=parse_date(str(row.get('Applied Date', ''))),
-                portal_username=str(row.get('Username', '')),
-                portal_password=str(row.get('Password', '')),
+                account_reference=str(row.get('Account Reference', '')),
                 link=str(row.get('URL', '')),
                 notes=str(row.get('Notes', ''))
             )
@@ -156,4 +180,4 @@ def import_data():
     return redirect(url_for('index'))
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    app.run(host='127.0.0.1', port=5000, debug=os.environ.get("FLASK_DEBUG") == "1")

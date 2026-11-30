@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7fb">
+    <title>CareerHub Resume Matcher</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #1d2535;
+            --muted: #788196;
+            --line: #e9ebf1;
+            --canvas: #f6f7fb;
+            --violet: #6658d3;
+            --violet-soft: #f0efff;
+        }
+        body { background: var(--canvas); color: var(--ink); font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+        .app-shell { max-width: 1440px; }
+        .topbar { background: #fff; border-bottom: 1px solid var(--line); }
+        .brand-mark { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; background: var(--violet); color: white; }
+        .brand-name { font-weight: 750; letter-spacing: -.04em; font-size: 1.15rem; }
+        .eyebrow { color: var(--muted); font-size: .73rem; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
+        .page-title { letter-spacing: -.045em; font-weight: 750; }
+        .card-surface { border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 3px 14px rgba(27, 38, 67, .035); }
+        .stat-card { padding: 19px 20px; min-height: 120px; }
+        .stat-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; color: var(--violet); background: var(--violet-soft); }
+        .stat-number { font-size: 1.75rem; line-height: 1; font-weight: 750; letter-spacing: -.04em; }
+        .btn-primary { --bs-btn-bg: var(--violet); --bs-btn-border-color: var(--violet); --bs-btn-hover-bg: #5748c2; --bs-btn-hover-border-color: #5748c2; }
+        .search-box { border: 1px solid var(--line); border-radius: 16px; padding: 20px; background: #fff; }
+        .form-control, .form-select { border-color: #dfe2ea; min-height: 42px; }
+        .form-control:focus, .form-select:focus { border-color: #a9a2ef; box-shadow: 0 0 0 .2rem rgba(102, 88, 211, .13); }
+        .table > :not(caption) > * > * { padding: 15px 14px; border-bottom-color: var(--line); }
+        .table thead th { color: var(--muted); font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+        .table tbody tr:last-child td { border-bottom: 0; }
+        .company-avatar { width: 38px; height: 38px; flex: 0 0 38px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 12px; background: #fafaff; color: var(--violet); font-weight: 750; }
+        .status-pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 6px 10px; font-size: .76rem; font-weight: 650; white-space: nowrap; }
+        .status-saved, .status-on-hold { background: #f0f2f6; color: #606b7e; }
+        .status-applied { background: #edf4ff; color: #3465bd; }
+        .status-screening { background: #fff5df; color: #9c6900; }
+        .status-interview { background: #f0edff; color: #6554c0; }
+        .status-offer { background: #e8f7ef; color: #23804d; }
+        .status-rejected { background: #fff0ef; color: #b94a46; }
+        .muted { color: var(--muted); }
+        .search-link { text-decoration: none; font-weight: 650; }
+        .followup-alert { border: 1px solid #f3d9a1; border-radius: 13px; background: #fff9eb; color: #76530e; }
+        .empty-state { padding: 56px 20px; text-align: center; }
+        .empty-icon { width: 52px; height: 52px; display: grid; place-items: center; margin: auto; border-radius: 16px; color: var(--violet); background: var(--violet-soft); font-size: 1.3rem; }
+        .modal-content { border: 0; border-radius: 18px; box-shadow: 0 20px 70px rgba(26, 34, 58, .2); }
+        .job-card { height: 100%; padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+        .job-card:hover { border-color: #c9c4f5; box-shadow: 0 8px 24px rgba(40, 35, 95, .07); }
+        .job-source { color: #5b55a5; background: var(--violet-soft); border-radius: 999px; padding: 4px 9px; font-size: .72rem; font-weight: 700; }
+        .job-description { font-size: .88rem; line-height: 1.65; }
+        .job-description summary { color: var(--violet); cursor: pointer; font-weight: 650; }
+        .job-description p { color: #626c80; margin: 10px 0 0; white-space: pre-line; }
+        .job-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+        .job-tag { padding: 3px 8px; border-radius: 999px; background: #f3f4f8; color: #616b7f; font-size: .7rem; }
+        .profile-chip { display: inline-block; margin: 3px 4px 3px 0; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: #fafaff; color: #4c5265; font-size: .78rem; }
+        .match-reasons { border-left: 3px solid #6c63d8; background: #f7f6ff; color: #504b83; padding: 8px 10px; border-radius: 0 8px 8px 0; font-size: .78rem; }
+        @media (max-width: 767.98px) { .stat-card { min-height: 105px; padding: 15px; } .table > :not(caption) > * > * { padding: 12px 10px; } }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <nav class="navbar app-shell mx-auto px-3 px-lg-4 py-3" aria-label="Main navigation">
+            <a class="navbar-brand d-flex align-items-center gap-2 mb-0" href="/">
+                <span class="brand-mark"><i class="bi bi-compass-fill"></i></span>
+                <span class="brand-name text-dark">career<span style="color:var(--violet)">matcher</span></span>
+            </a>
+            <div class="d-flex align-items-center gap-2 ms-auto">
+                <a class="btn btn-light border d-none d-sm-inline-flex align-items-center gap-2" href="#job-search"><i class="bi bi-search"></i> Find jobs</a>
+                <button class="btn btn-primary d-inline-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-plus-lg"></i><span class="d-none d-sm-inline">Add application</span><span class="d-sm-none">Add</span></button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="app-shell mx-auto px-3 px-lg-4 py-4 py-lg-5">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="status">
+                    {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+            <div>
+                <div class="eyebrow mb-2">Your career workspace</div>
+                <h1 class="page-title h2 mb-1">CareerHub Resume Matcher</h1>
+                <p class="muted mb-0">Find engineering roles that fit your experience, skills, and preferred work location.</p>
+            </div>
+            <div class="small muted"><i class="bi bi-calendar3 me-1"></i>{{ today.strftime('%A, %B %d') if today else '' }}</div>
+        </section>
+
+        {% if stats.follow_ups %}
+        <div class="followup-alert p-3 mb-4 d-flex align-items-center gap-2" role="status">
+            <i class="bi bi-bell-fill"></i>
+            <span><strong>{{ stats.follow_ups }} follow-up{{ 's' if stats.follow_ups != 1 else '' }} due.</strong> Check in on the applications marked below.</span>
+        </div>
+        {% endif %}
+
+        <section class="row g-3 mb-4" aria-label="Application overview">
+            <div class="col-6 col-lg-3"><div class="card-surface stat-card d-flex justify-content-between align-items-start"><div><div class="eyebrow mb-3">In your pipeline</div><div class="stat-number">{{ stats.total }}</div></div><span class="stat-icon"><i class="bi bi-briefcase"></i></span></div></div>
+            <div class="col-6 col-lg-3"><div class="card-surface stat-card d-flex justify-content-between align-items-start"><div><div class="eyebrow mb-3">Active applications</div><div class="stat-number">{{ stats.active }}</div></div><span class="stat-icon"><i class="bi bi-arrow-repeat"></i></span></div></div>
+            <div class="col-6 col-lg-3"><div class="card-surface stat-card d-flex justify-content-between align-items-start"><div><div class="eyebrow mb-3">Interviews</div><div class="stat-number">{{ stats.interviews }}</div></div><span class="stat-icon"><i class="bi bi-chat-square-text"></i></span></div></div>
+            <div class="col-6 col-lg-3"><div class="card-surface stat-card d-flex justify-content-between align-items-start"><div><div class="eyebrow mb-3">Follow-ups due</div><div class="stat-number">{{ stats.follow_ups }}</div></div><span class="stat-icon"><i class="bi bi-bell"></i></span></div></div>
+        </section>
+
+        <section class="card-surface p-3 p-lg-4 mb-4" aria-labelledby="profile-heading">
+            <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
+                <div class="flex-grow-1">
+                    <div class="eyebrow mb-1">Personalized recommendations</div>
+                    <h2 class="h5 fw-bold mb-1" id="profile-heading">{% if profile %}Your job-match profile{% else %}Show jobs that fit your experience{% endif %}</h2>
+                    {% if profile %}
+                    <p class="small muted mb-2">Only listings matching your saved role or skills are recommended. Edit the profile any time to improve the matches.</p>
+                    {% if profile_roles %}<div class="small fw-semibold mt-2">Target roles</div>{% for role in profile_roles %}<span class="profile-chip">{{ role }}</span>{% endfor %}{% endif %}
+                    {% if profile_skills %}<div class="small fw-semibold mt-2">Your skills</div>{% for skill in profile_skills %}<span class="profile-chip">{{ skill }}</span>{% endfor %}{% endif %}
+                    {% if profile.preferred_location %}<div class="small muted mt-2"><i class="bi bi-geo-alt me-1"></i>Preferred location: {{ profile.preferred_location }}</div>{% endif %}
+                    {% else %}
+                    <p class="small muted mb-0">Upload your resume or enter your skills and target roles. The original resume is analyzed locally and is not saved or sent to a job provider.</p>
+                    {% endif %}
+                </div>
+                <div class="d-flex flex-column gap-2" style="min-width:min(100%, 340px)">
+                    <form action="/profile/resume" method="POST" enctype="multipart/form-data" class="d-flex flex-column flex-sm-row gap-2">
+                        <label class="visually-hidden" for="resumeUpload">Resume file</label>
+                        <input class="form-control form-control-sm" type="file" id="resumeUpload" name="resume" accept=".pdf,.docx,.txt" required>
+                        <button class="btn btn-primary btn-sm text-nowrap" type="submit"><i class="bi bi-file-earmark-person me-1"></i>{% if profile %}Update from resume{% else %}Analyze resume{% endif %}</button>
+                    </form>
+                    <div class="small muted">PDF, DOCX, or TXT · 5 MB max · selectable text required</div>
+                    <details {% if not profile %}open{% endif %}>
+                        <summary class="small fw-semibold" style="color:var(--violet);cursor:pointer">{% if profile %}Edit skills, roles, and location{% else %}Or enter your experience manually{% endif %}</summary>
+                        <form action="/profile" method="POST" class="mt-3">
+                            <label class="form-label small fw-semibold" for="profileSkills">Technologies and skills</label>
+                            <textarea class="form-control form-control-sm mb-2" id="profileSkills" name="skills" rows="2" placeholder="Python, React, AWS, SQL">{{ profile_skills|join(', ') }}</textarea>
+                            <label class="form-label small fw-semibold" for="profileRoles">Target roles</label>
+                            <textarea class="form-control form-control-sm mb-2" id="profileRoles" name="roles" rows="2" placeholder="Backend Engineer, Data Engineer">{{ profile_roles|join(', ') }}</textarea>
+                            <label class="form-label small fw-semibold" for="preferredLocation">Preferred location (optional)</label>
+                            <input class="form-control form-control-sm mb-3" id="preferredLocation" name="preferred_location" value="{{ profile.preferred_location if profile and profile.preferred_location else '' }}" placeholder="e.g. India, Germany, Remote">
+                            <button type="submit" class="btn btn-sm btn-primary">Save matching profile</button>
+                        </form>
+                        {% if profile %}
+                        <form action="/profile/clear" method="POST" class="mt-2" onsubmit="return confirm('Clear your saved job-matching profile?');">
+                            <button class="btn btn-sm btn-link text-danger px-0" type="submit">Clear profile</button>
+                        </form>
+                        {% endif %}
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <section class="search-box mb-4" id="job-search" aria-labelledby="job-search-heading">
+            <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 align-items-lg-start">
+                <div>
+                    <div class="eyebrow mb-1">Live job discovery</div>
+                    <h2 class="h5 fw-bold mb-1" id="job-search-heading">Engineering roles, matched to your search</h2>
+                    <div class="small muted">{% if profile %}Browse listings ranked by matches to your skills and roles.{% else %}Add your resume or skills above to see personalized recommendations.{% endif %}</div>
+                </div>
+                <div class="small muted text-lg-end">
+                    {% if job_feed_updated %}<div><i class="bi bi-arrow-repeat me-1"></i>Feed updated {{ job_feed_updated.strftime('%b %d, %Y %H:%M') }} UTC</div>{% endif %}
+                    <div>Cached for 8 hours · <a href="https://remotive.com/api-documentation" target="_blank" rel="noopener noreferrer">Remotive API</a> · <a href="https://www.arbeitnow.com/api/job-board-api" target="_blank" rel="noopener noreferrer">Arbeitnow API</a></div>
+                </div>
+            </div>
+            <form class="row g-2 mt-2" method="GET" action="/" id="jobSearchForm">
+                <div class="col-12 col-md-5"><label class="visually-hidden" for="searchRole">Role, skill, or company</label><input id="searchRole" name="q" value="{{ search_query }}" class="form-control" placeholder="Role, skill, or company (e.g. Python engineer)"></div>
+                <div class="col-8 col-md-3"><label class="visually-hidden" for="searchLocation">Location</label><input id="searchLocation" name="location" value="{{ search_location }}" class="form-control" placeholder="Location (e.g. India, Germany)"></div>
+                <div class="col-4 col-md-2"><label class="visually-hidden" for="workMode">Work arrangement</label><select class="form-select" id="workMode" name="work_mode"><option value="any" {% if work_mode == 'any' %}selected{% endif %}>Any location</option><option value="remote" {% if work_mode == 'remote' %}selected{% endif %}>Remote only</option></select></div>
+                <div class="col-12 col-md-2 d-grid"><button class="btn btn-primary" type="submit"><i class="bi bi-search me-1"></i>Find jobs</button></div>
+            </form>
+        </section>
+
+        {% for error in job_feed_errors %}
+        <div class="alert alert-warning d-flex gap-2 align-items-start" role="status"><i class="bi bi-exclamation-circle mt-1"></i><span>{{ error }}</span></div>
+        {% endfor %}
+
+        <section class="mb-5" aria-labelledby="job-results-heading">
+            <div class="d-flex justify-content-between align-items-end mb-3">
+                <div><div class="eyebrow mb-1">Recommended for you</div><h2 class="h5 fw-bold mb-0" id="job-results-heading">{{ job_count }} matching job{{ '' if job_count == 1 else 's' }} found</h2></div>
+                <div class="small muted">Listings link to their original source · no ads or embedded pages</div>
+            </div>
+            {% if jobs %}
+            <div class="row g-3">
+                {% for job in jobs %}
+                <div class="col-12 col-lg-6">
+                    <article class="job-card">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <span class="job-source">{{ job.source }} listing</span>
+                            <span class="small muted text-nowrap">{% if job.published %}{{ job.published[:10] }}{% else %}Date not listed{% endif %}</span>
+                        </div>
+                        <h3 class="h5 fw-bold mb-1">{{ job.title }}</h3>
+                        <div class="fw-semibold">{{ job.company }}</div>
+                        <div class="match-reasons mt-2 mb-2"><i class="bi bi-stars me-1"></i>{{ job.match_reasons|join(' · ') }}</div>
+                        <div class="d-flex flex-wrap gap-3 small muted mt-2 mb-3">
+                            <span><i class="bi bi-geo-alt me-1"></i>{{ job.location }}</span>
+                            {% if job.remote %}<span><i class="bi bi-wifi me-1"></i>Remote</span>{% endif %}
+                            {% if job.job_type %}<span><i class="bi bi-clock me-1"></i>{{ job.job_type }}</span>{% endif %}
+                            {% if job.salary %}<span><i class="bi bi-cash-coin me-1"></i>{{ job.salary }}</span>{% endif %}
+                        </div>
+                        {% if job.tags %}<div class="job-tags mb-3">{% for tag in job.tags[:8] %}<span class="job-tag">{{ tag }}</span>{% endfor %}</div>{% endif %}
+                        {% if job.description %}
+                        <details class="job-description mb-3"><summary>Read job details</summary><p>{{ job.description }}</p></details>
+                        {% else %}<p class="small muted mb-3">The employer has not provided a description through this feed.</p>{% endif %}
+                        <div class="d-flex flex-wrap gap-2 align-items-center border-top pt-3">
+                            <a class="btn btn-sm btn-primary" href="{{ job.url }}" target="_blank" rel="noopener noreferrer">View on {{ job.source }} <i class="bi bi-box-arrow-up-right ms-1"></i></a>
+                            <form action="/save-discovered-job" method="POST" class="ms-auto">
+                                <input type="hidden" name="company" value="{{ job.company }}">
+                                <input type="hidden" name="role" value="{{ job.title }}">
+                                <input type="hidden" name="location" value="{{ job.location }}">
+                                <input type="hidden" name="link" value="{{ job.url }}">
+                                <input type="hidden" name="source" value="{{ job.source }}">
+                                <input type="hidden" name="salary" value="{{ job.salary }}">
+                                <button class="btn btn-sm btn-light border" type="submit"><i class="bi bi-bookmark-plus me-1"></i>Save to pipeline</button>
+                            </form>
+                        </div>
+                    </article>
+                </div>
+                {% endfor %}
+            </div>
+            {% elif not profile %}
+            <div class="card-surface empty-state"><div class="empty-icon mb-3"><i class="bi bi-person-lines-fill"></i></div><h3 class="h5 fw-bold">Add your experience to see relevant jobs</h3><p class="muted mb-0">Recommendations stay hidden until you provide at least one target role or skill. Your resume is not stored.</p></div>
+            {% elif job_feed_errors %}
+            <div class="card-surface empty-state"><div class="empty-icon mb-3"><i class="bi bi-cloud-slash"></i></div><h3 class="h5 fw-bold">Job feeds are temporarily unavailable</h3><p class="muted mb-0">Please try again later. Your saved applications are still available below.</p></div>
+            {% else %}
+            <div class="card-surface empty-state"><div class="empty-icon mb-3"><i class="bi bi-search"></i></div><h3 class="h5 fw-bold">No matching roles yet</h3><p class="muted mb-0">Try a broader skill or clear the location filter to see more current listings.</p></div>
+            {% endif %}
+            {% if job_pages > 1 %}
+            <nav aria-label="Job listing pages" class="mt-4">
+                <ul class="pagination pagination-sm justify-content-center">
+                    {% if job_page > 1 %}<li class="page-item"><a class="page-link" href="{{ url_for('index', q=search_query, location=search_location, work_mode=work_mode, page=job_page - 1) }}">Previous</a></li>{% endif %}
+                    <li class="page-item disabled"><span class="page-link">Page {{ job_page }} of {{ job_pages }}</span></li>
+                    {% if job_page < job_pages %}<li class="page-item"><a class="page-link" href="{{ url_for('index', q=search_query, location=search_location, work_mode=work_mode, page=job_page + 1) }}">Next</a></li>{% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </section>
+
+        <section class="card-surface overflow-hidden" aria-labelledby="pipeline-heading">
+            <div class="p-3 p-lg-4 border-bottom" style="border-color:var(--line)!important">
+                <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 align-items-lg-center">
+                    <div><div class="eyebrow mb-1">Stay on top of every opportunity</div><h2 class="h5 fw-bold mb-0" id="pipeline-heading">Application pipeline</h2></div>
+                    <div class="d-flex flex-column flex-sm-row gap-2">
+                        <label class="visually-hidden" for="pipelineSearch">Search applications</label><input id="pipelineSearch" class="form-control form-control-sm" placeholder="Search company or role">
+                        <label class="visually-hidden" for="statusFilter">Filter by status</label><select id="statusFilter" class="form-select form-select-sm"><option value="">All statuses</option>{% for status in statuses %}<option value="{{ status }}">{{ status }}</option>{% endfor %}</select>
+                        <a class="btn btn-sm btn-light border text-nowrap" href="/export"><i class="bi bi-download me-1"></i>Export</a>
+                    </div>
+                </div>
+            </div>
+            {% if applications %}
+            <div class="table-responsive">
+                <table class="table align-middle mb-0" id="pipelineTable">
+                    <thead><tr><th class="ps-3 ps-lg-4">Company / role</th><th>Status</th><th>Applied</th><th>Next follow-up</th><th>Portal / notes</th><th class="text-end pe-3 pe-lg-4">Actions</th></tr></thead>
+                    <tbody>
+                    {% for app in applications %}
+                        <tr class="application-row" data-status="{{ app.status }}" data-search="{{ (app.company ~ ' ' ~ app.role ~ ' ' ~ app.location ~ ' ' ~ (app.notes or ''))|lower }}">
+                            <td class="ps-3 ps-lg-4">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="company-avatar">{{ app.company[:1]|upper }}</span>
+                                    <div><div class="fw-semibold">{{ app.company }}</div><div class="small muted">{{ app.role }}{% if app.location %} · {{ app.location }}{% endif %}</div>
+                                        {% if app.link %}<a class="small search-link" href="{{ app.link }}" target="_blank" rel="noopener noreferrer">Open job post <i class="bi bi-box-arrow-up-right"></i></a>{% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="status-pill status-{{ app.status|lower|replace(' ', '-') }}"><i class="bi bi-circle-fill" style="font-size:.42rem"></i>{{ app.status }}</span></td>
+                            <td class="small text-nowrap">{{ app.applied_date.strftime('%b %d, %Y') if app.applied_date else '—' }}</td>
+                            <td class="small text-nowrap {% if app.follow_up_date and app.follow_up_date <= today and app.status not in ('Rejected', 'Offer') %}text-danger fw-semibold{% else %}muted{% endif %}">
+                                {% if app.follow_up_date %}<i class="bi bi-bell me-1"></i>{{ app.follow_up_date.strftime('%b %d, %Y') }}{% else %}Not set{% endif %}
+                            </td>
+                            <td class="small">
+                                {% if app.account_reference %}<div><i class="bi bi-key me-1 muted"></i>{{ app.account_reference }}</div>{% endif %}
+                                {% if app.notes %}<div class="muted text-truncate" style="max-width:210px" title="{{ app.notes }}">{{ app.notes }}</div>{% endif %}
+                                {% if not app.account_reference and not app.notes %}<span class="muted">—</span>{% endif %}
+                            </td>
+                            <td class="text-end pe-3 pe-lg-4 text-nowrap">
+                                <button class="btn btn-sm btn-light border" data-bs-toggle="modal" data-bs-target="#editModal{{ app.id }}" aria-label="Edit {{ app.company }} application"><i class="bi bi-pencil"></i></button>
+                                <form action="/delete/{{ app.id }}" method="POST" class="d-inline" onsubmit="return confirm('Remove this job from your pipeline?');">
+                                    <button class="btn btn-sm btn-light border text-danger" type="submit" aria-label="Remove {{ app.company }} application"><i class="bi bi-trash3"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="p-3 border-top d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 small muted" style="border-color:var(--line)!important">
+                <span id="resultsCount">Showing {{ applications|length }} opportunities</span>
+                <form action="/import" method="POST" enctype="multipart/form-data" class="d-flex gap-2 align-items-center">
+                    <label class="visually-hidden" for="importFile">Import applications from Excel</label><input class="form-control form-control-sm" type="file" id="importFile" name="file" accept=".xlsx,.xls" required>
+                    <button class="btn btn-sm btn-light border text-nowrap" type="submit"><i class="bi bi-upload me-1"></i>Import Excel</button>
+                </form>
+            </div>
+            {% for app in applications %}
+            <div class="modal fade" id="editModal{{ app.id }}" tabindex="-1" aria-labelledby="editTitle{{ app.id }}" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content">
+                    <form action="/edit/{{ app.id }}" method="POST">
+                        <div class="modal-header border-0 pb-0"><div><div class="eyebrow">Update your pipeline</div><h2 class="modal-title fs-5 fw-bold" id="editTitle{{ app.id }}">Edit {{ app.company }}</h2></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+                        <div class="modal-body"><div class="row g-3">
+                            <div class="col-md-6"><label class="form-label" for="company{{ app.id }}">Company</label><input id="company{{ app.id }}" name="company" class="form-control" value="{{ app.company }}" required></div>
+                            <div class="col-md-6"><label class="form-label" for="role{{ app.id }}">Role</label><input id="role{{ app.id }}" name="role" class="form-control" value="{{ app.role }}" required></div>
+                            <div class="col-md-4"><label class="form-label" for="location{{ app.id }}">Location</label><input id="location{{ app.id }}" name="location" class="form-control" value="{{ app.location or '' }}"></div>
+                            <div class="col-md-4"><label class="form-label" for="status{{ app.id }}">Status</label><select id="status{{ app.id }}" name="status" class="form-select">{% for status in statuses %}<option value="{{ status }}" {% if app.status == status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select></div>
+                            <div class="col-md-4"><label class="form-label" for="applied{{ app.id }}">Applied on</label><input id="applied{{ app.id }}" type="date" name="applied_date" class="form-control" value="{{ app.applied_date.isoformat() if app.applied_date else '' }}"></div>
+                            <div class="col-md-6"><label class="form-label" for="followup{{ app.id }}">Follow-up date</label><input id="followup{{ app.id }}" type="date" name="follow_up_date" class="form-control" value="{{ app.follow_up_date.isoformat() if app.follow_up_date else '' }}"></div>
+                            <div class="col-md-6"><label class="form-label" for="account{{ app.id }}">Password manager item (optional)</label><input id="account{{ app.id }}" name="account_reference" class="form-control" value="{{ app.account_reference or '' }}" placeholder="e.g. Acme careers login"></div>
+                            <div class="col-12"><label class="form-label" for="link{{ app.id }}">Job post URL</label><input id="link{{ app.id }}" type="url" name="link" class="form-control" value="{{ app.link or '' }}" placeholder="https://..."></div>
+                            <div class="col-12"><label class="form-label" for="notes{{ app.id }}">Notes</label><textarea id="notes{{ app.id }}" name="notes" class="form-control" rows="3">{{ app.notes or '' }}</textarea></div>
+                        </div></div>
+                        <div class="modal-footer border-0 pt-0"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary">Save changes</button></div>
+                    </form>
+                </div></div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon mb-3"><i class="bi bi-briefcase"></i></div>
+                <h3 class="h5 fw-bold">Your next opportunity starts here</h3>
+                <p class="muted mb-3">Search job boards above, then save a role to keep your applications, interviews, and follow-ups together.</p>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-plus-lg me-1"></i>Add your first opportunity</button>
+            </div>
+            <div class="p-3 border-top">
+                <form action="/import" method="POST" enctype="multipart/form-data" class="d-flex flex-column flex-sm-row gap-2">
+                    <label class="visually-hidden" for="importFile">Import applications from Excel</label><input class="form-control form-control-sm" type="file" id="importFile" name="file" accept=".xlsx,.xls" required>
+                    <button class="btn btn-sm btn-light border text-nowrap" type="submit"><i class="bi bi-upload me-1"></i>Import Excel</button>
+                </form>
+            </div>
+            {% endif %}
+        </section>
+
+        <aside class="card-surface p-3 p-lg-4 mt-4 d-flex gap-3 align-items-start">
+            <span class="stat-icon flex-shrink-0"><i class="bi bi-shield-lock"></i></span>
+            <div><div class="fw-semibold mb-1">Your portal passwords stay private</div><p class="small muted mb-0">CareerHub never stores portal passwords. Save a password-manager item name here if it helps you find the right login; keep the actual credentials in your password manager.</p></div>
+        </aside>
+        <footer class="text-center small muted py-4">One workspace for the work behind your next role.</footer>
+    </main>
+
+    <div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addTitle" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content">
+            <form action="/add" method="POST">
+                <div class="modal-header border-0 pb-0"><div><div class="eyebrow">Keep your search organized</div><h2 class="modal-title fs-5 fw-bold" id="addTitle">Add an opportunity</h2></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+                <div class="modal-body"><div class="row g-3">
+                    <div class="col-md-6"><label class="form-label" for="newCompany">Company</label><input id="newCompany" name="company" class="form-control" required placeholder="e.g. Acme"></div>
+                    <div class="col-md-6"><label class="form-label" for="newRole">Role</label><input id="newRole" name="role" class="form-control" required placeholder="e.g. Software Engineer"></div>
+                    <div class="col-md-4"><label class="form-label" for="newLocation">Location</label><input id="newLocation" name="location" class="form-control" placeholder="Remote, city, or hybrid"></div>
+                    <div class="col-md-4"><label class="form-label" for="newStatus">Status</label><select id="newStatus" name="status" class="form-select">{% for status in statuses %}<option value="{{ status }}" {% if status == 'Saved' %}selected{% endif %}>{{ status }}</option>{% endfor %}</select></div>
+                    <div class="col-md-4"><label class="form-label" for="newApplied">Applied on</label><input id="newApplied" type="date" name="applied_date" class="form-control"></div>
+                    <div class="col-md-6"><label class="form-label" for="newFollowup">Follow-up date</label><input id="newFollowup" type="date" name="follow_up_date" class="form-control"></div>
+                    <div class="col-md-6"><label class="form-label" for="newAccount">Password manager item (optional)</label><input id="newAccount" name="account_reference" class="form-control" placeholder="e.g. Acme careers login"></div>
+                    <div class="col-12"><label class="form-label" for="newLink">Job post URL</label><input id="newLink" type="url" name="link" class="form-control" placeholder="https://..."></div>
+                    <div class="col-12"><label class="form-label" for="newNotes">Notes</label><textarea id="newNotes" name="notes" class="form-control" rows="3" placeholder="Recruiter, resume version, interview prep..."></textarea></div>
+                </div></div>
+                <div class="modal-footer border-0 pt-0"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary">Save opportunity</button></div>
+            </form>
+        </div></div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const searchInput = document.getElementById("pipelineSearch");
+        const statusFilter = document.getElementById("statusFilter");
+        const rows = Array.from(document.querySelectorAll(".application-row"));
+        const resultsCount = document.getElementById("resultsCount");
+        function filterRows() {
+            const query = searchInput.value.trim().toLowerCase();
+            const status = statusFilter.value;
+            let visible = 0;
+            rows.forEach(function (row) {
+                const match = row.dataset.search.includes(query) && (!status || row.dataset.status === status);
+                row.hidden = !match;
+                if (match) visible++;
+            });
+            if (resultsCount) {
+                resultsCount.textContent = "Showing " + visible + " of " + rows.length + " opportunities";
+            }
+        }
+        searchInput.addEventListener("input", filterRows);
+        statusFilter.addEventListener("change", filterRows);
+    </script>
+</body>
+</html>
